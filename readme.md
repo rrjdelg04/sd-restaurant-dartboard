@@ -2,7 +2,7 @@
 
 An interactive San Diego map that helps pick where to eat by "throwing a dart" at the board.
 
-**[Live Demo](https://www.google.com/search?q=https%3A%2F%2Frrjdelg04.github.io%2Fsd-restaurant-dartboard%2F)**
+**[Live Demo](https://rrjdelg04.github.io/sd-restaurant-dartboard/)**
 
 ## Features
 
