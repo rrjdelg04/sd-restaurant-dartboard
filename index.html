@@ -134,6 +134,35 @@
     .ring-active {
       animation: ringPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    .map-impact-marker {
+      background: transparent !important;
+      border: none !important;
+      pointer-events: none !important;
+    }
+    .map-impact-wrap {
+      position: relative;
+      width: 0;
+      height: 0;
+    }
+    .map-target-ring {
+      position: absolute;
+      left: -30px;
+      top: -30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 9999px;
+      border: 3px solid #e11d48;
+      box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.18);
+      animation: ringPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .map-landed-dart {
+      position: absolute;
+      left: -5.44px;
+      top: -52.56px;
+      width: 58px;
+      height: 58px;
+      filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.38));
+    }
     .dart-btn {
       background: linear-gradient(135deg, #e11d48 0%, #ea580c 100%);
       box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.55);
@@ -172,6 +201,51 @@
       font-family: Georgia, 'Times New Roman', serif;
       color: #991b1b;
     }
+    .map-target-ring-inner {
+      position: absolute;
+      left: -16px;
+      top: -16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 2.5px solid #e11d48;
+      animation: ringPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .dart-picker-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 196px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.18);
+      padding: 6px;
+      z-index: 650;
+    }
+    .dart-picker-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      transition: background 0.12s ease;
+    }
+    .dart-picker-item:hover {
+      background: #f8fafc;
+    }
+    .dart-picker-item.is-active {
+      background: #fef2f2;
+      color: #9f1239;
+    }
+    .solar-orb-svg {
+      display: block;
+      overflow: visible;
+    }
     .italian-ribbon {
       height: 5px;
       background: repeating-linear-gradient(
@@ -199,12 +273,21 @@
             San Diego Restaurant Dartboard
           </h1>
           <p id="pool-summary" class="text-xs text-slate-500 font-medium truncate">
-            9 regions active · 0 spots loaded
+            10 regions active · 0 spots loaded
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
+        <div class="relative">
+          <button id="btn-dart-picker" type="button" title="Choose dart style"
+            class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+            <span id="dart-picker-swatch" class="w-4 h-4 shrink-0 flex items-center justify-center"></span>
+            <span id="dart-picker-label" class="hidden sm:inline">Wood</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+          <div id="dart-picker-menu" class="hidden dart-picker-menu"></div>
+        </div>
         <button id="btn-sound" type="button" title="Toggle dart sound"
           class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
           <i data-lucide="volume-2" class="w-4 h-4"></i>
@@ -359,9 +442,16 @@
               </div>
               <p id="editor-subtitle" class="text-[11px] text-slate-500 mt-0.5"></p>
             </div>
-            <button id="btn-close-editor" type="button" class="text-slate-400 hover:text-slate-700 p-1">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-throw-region" type="button" title="Throw a dart strictly inside this region"
+                class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex items-center gap-1 transition">
+                <i data-lucide="crosshair" class="w-3 h-3"></i>
+                <span>Throw Here</span>
+              </button>
+              <button id="btn-close-editor" type="button" class="text-slate-400 hover:text-slate-700 p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
 
           <!-- Existing restaurants in region -->
@@ -453,87 +543,491 @@
         id: 'north-county-coastal',
         name: 'North County Coastal',
         shortName: 'NC Coastal',
-        areas: 'Oceanside · Carlsbad',
-        center: [33.1646, -117.3314],
+        areas: 'Oceanside · Carlsbad · Vista · Encinitas · Del Mar',
+        center: [33.1120, -117.2920],
         radius: 5600,
-        color: '#0284C7'
+        color: '#0284C7',
+        bounds: [
+          [33.2085, -117.3815],
+          [33.2260, -117.3420],
+          [33.2310, -117.2650],
+          [33.2180, -117.2120],
+          [33.1840, -117.2020],
+          [33.1360, -117.2040],
+          [33.0950, -117.2220],
+          [33.0480, -117.2080],
+          [32.9880, -117.1950],
+          [32.9520, -117.2120],
+          [32.9520, -117.2635],
+          [33.0050, -117.2735],
+          [33.0450, -117.2930],
+          [33.1050, -117.3155],
+          [33.1520, -117.3435],
+          [33.1820, -117.3665]
+        ]
       },
       {
         id: 'north-county-inland',
         name: 'North County Inland',
         shortName: 'NC Inland',
-        areas: 'Escondido · Poway · Sabre Springs',
-        center: [33.0050, -117.0620],
+        areas: 'Escondido · San Marcos · Poway · Rancho Bernardo · Sabre Springs',
+        center: [33.0420, -117.0780],
         radius: 6800,
-        color: '#059669'
+        color: '#059669',
+        bounds: [
+          [33.1820, -117.1960],
+          [33.1780, -117.1100],
+          [33.1560, -117.0080],
+          [33.1020, -116.9760],
+          [33.0350, -116.9680],
+          [32.9680, -116.9620],
+          [32.9220, -117.0020],
+          [32.9310, -117.0680],
+          [32.9380, -117.1250],
+          [32.9850, -117.1380],
+          [33.0150, -117.1680],
+          [33.0580, -117.1920],
+          [33.1120, -117.2000],
+          [33.1520, -117.1980]
+        ]
       },
       {
         id: 'mira-mesa',
         name: 'Mira Mesa / North City',
         shortName: 'Mira Mesa',
-        areas: 'Mira Mesa',
+        areas: 'Mira Mesa · Sorrento Valley',
         center: [32.9156, -117.1439],
         radius: 3400,
-        color: '#7C3AED'
+        color: '#7C3AED',
+        bounds: [
+          [32.9042, -117.2248],
+          [32.9110, -117.2110],
+          [32.9155, -117.2040],
+          [32.9220, -117.1930],
+          [32.9285, -117.1810],
+          [32.9335, -117.1670],
+          [32.9355, -117.1520],
+          [32.9378, -117.1360],
+          [32.9420, -117.1220],
+          [32.9445, -117.1105],
+          [32.9410, -117.1055],
+          [32.9340, -117.1070],
+          [32.9220, -117.1085],
+          [32.9090, -117.1100],
+          [32.8935, -117.1120],
+          [32.8920, -117.1260],
+          [32.8930, -117.1430],
+          [32.8835, -117.1600],
+          [32.8780, -117.1710],
+          [32.8785, -117.1845],
+          [32.8875, -117.1885],
+          [32.8925, -117.2020],
+          [32.8950, -117.2115]
+        ]
       },
       {
         id: 'la-jolla-beaches',
         name: 'La Jolla & Beaches',
         shortName: 'La Jolla / PB',
-        areas: 'La Jolla · Pacific Beach',
-        center: [32.8189, -117.2586],
+        areas: 'La Jolla · Torrey Pines · Pacific Beach · Mission Beach',
+        center: [32.8280, -117.2500],
         radius: 3400,
-        color: '#0D9488'
+        color: '#0D9488',
+        bounds: [
+          [32.9035, -117.2530],
+          [32.9015, -117.2355],
+          [32.8825, -117.2290],
+          [32.8665, -117.2235],
+          [32.8485, -117.2295],
+          [32.8315, -117.2245],
+          [32.8105, -117.2130],
+          [32.7920, -117.2095],
+          [32.7795, -117.2210],
+          [32.7685, -117.2420],
+          [32.7582, -117.2478],
+          [32.7585, -117.2508],
+          [32.7765, -117.2520],
+          [32.7975, -117.2540],
+          [32.8155, -117.2615],
+          [32.8345, -117.2715],
+          [32.8505, -117.2690],
+          [32.8575, -117.2555],
+          [32.8780, -117.2530]
+        ]
       },
       {
         id: 'kearny-mesa',
         name: 'Kearny Mesa / Convoy',
         shortName: 'Convoy',
-        areas: 'Kearny Mesa',
-        center: [32.8130, -117.1190],
+        areas: 'Kearny Mesa · Convoy · Clairemont · Serra Mesa · Linda Vista',
+        center: [32.8145, -117.1575],
         radius: 2600,
-        color: '#D97706'
+        color: '#D97706',
+        bounds: [
+          [32.8520, -117.2165],
+          [32.8515, -117.1850],
+          [32.8475, -117.1450],
+          [32.8455, -117.1145],
+          [32.8280, -117.1135],
+          [32.8045, -117.1145],
+          [32.7835, -117.1195],
+          [32.7720, -117.1360],
+          [32.7695, -117.1630],
+          [32.7690, -117.1910],
+          [32.7825, -117.2065],
+          [32.8060, -117.2095],
+          [32.8295, -117.2185]
+        ]
       },
       {
         id: 'uptown',
         name: 'Uptown & Balboa',
         shortName: 'North Park',
-        areas: 'North Park · Hillcrest',
-        center: [32.7455, -117.1487],
+        areas: 'Bankers Hill · Hillcrest · North Park · University Heights',
+        center: [32.7465, -117.1505],
         radius: 2300,
-        color: '#E11D48'
+        color: '#E11D48',
+        bounds: [
+          [32.7650, -117.1865],
+          [32.7670, -117.1585],
+          [32.7662, -117.1295],
+          [32.7618, -117.1195],
+          [32.7465, -117.1185],
+          [32.7282, -117.1195],
+          [32.7275, -117.1435],
+          [32.7274, -117.1665],
+          [32.7278, -117.1735],
+          [32.7395, -117.1795],
+          [32.7535, -117.1845]
+        ]
       },
       {
-        id: 'downtown-bay',
-        name: 'Downtown & Coronado',
+        id: 'downtown',
+        name: 'Downtown San Diego',
         shortName: 'Downtown',
-        areas: 'Downtown · Coronado',
-        center: [32.7008, -117.1721],
-        radius: 2400,
-        color: '#EA580C'
+        areas: 'Little Italy · Gaslamp · East Village · Marina',
+        center: [32.7130, -117.1605],
+        radius: 1600,
+        color: '#EA580C',
+        bounds: [
+          [32.7270, -117.1732],
+          [32.7272, -117.1670],
+          [32.7252, -117.1632],
+          [32.7218, -117.1588],
+          [32.7222, -117.1528],
+          [32.7185, -117.1475],
+          [32.7115, -117.1455],
+          [32.7032, -117.1452],
+          [32.7026, -117.1520],
+          [32.7042, -117.1578],
+          [32.7060, -117.1618],
+          [32.7082, -117.1660],
+          [32.7098, -117.1692],
+          [32.7128, -117.1705],
+          [32.7185, -117.1710],
+          [32.7232, -117.1712]
+        ]
+      },
+      {
+        id: 'coronado',
+        name: 'Coronado',
+        shortName: 'Coronado',
+        areas: 'Coronado Village · North Island · Glorietta Bay',
+        center: [32.6905, -117.1845],
+        radius: 2100,
+        color: '#06B6D4',
+        bounds: [
+          [32.7130, -117.1945],
+          [32.7125, -117.1912],
+          [32.7062, -117.1872],
+          [32.7018, -117.1690],
+          [32.6975, -117.1650],
+          [32.6905, -117.1620],
+          [32.6838, -117.1628],
+          [32.6808, -117.1672],
+          [32.6828, -117.1730],
+          [32.6752, -117.1650],
+          [32.6795, -117.1578],
+          [32.6730, -117.1525],
+          [32.6655, -117.1605],
+          [32.6635, -117.1665],
+          [32.6775, -117.1785],
+          [32.6838, -117.1892],
+          [32.6902, -117.1950],
+          [32.6935, -117.2160],
+          [32.7030, -117.2185],
+          [32.7100, -117.2095]
+        ]
       },
       {
         id: 'east-county',
         name: 'East County',
         shortName: 'East County',
-        areas: 'El Cajon',
-        center: [32.8000, -116.9667],
+        areas: 'El Cajon · La Mesa · Santee · Lakeside · Spring Valley',
+        center: [32.7960, -116.9680],
         radius: 4600,
-        color: '#B45309'
+        color: '#B45309',
+        bounds: [
+          [32.8420, -117.0480],
+          [32.8740, -117.0180],
+          [32.8780, -116.9620],
+          [32.8680, -116.9050],
+          [32.8350, -116.8780],
+          [32.7850, -116.8820],
+          [32.7420, -116.8980],
+          [32.7180, -116.9420],
+          [32.7160, -117.0020],
+          [32.7260, -117.0440],
+          [32.7650, -117.0520],
+          [32.8050, -117.0500]
+        ]
       },
       {
         id: 'south-bay',
         name: 'South Bay',
         shortName: 'South Bay',
-        areas: 'Chula Vista',
-        center: [32.6401, -117.0842],
+        areas: 'Chula Vista · National City · Sweetwater · Imperial Beach',
+        center: [32.6200, -117.0540],
         radius: 4400,
-        color: '#4F46E5'
+        color: '#4F46E5',
+        bounds: [
+          [32.6920, -117.1220],
+          [32.6940, -117.0750],
+          [32.6910, -117.0220],
+          [32.6620, -116.9620],
+          [32.6150, -116.9560],
+          [32.5680, -116.9680],
+          [32.5390, -116.9950],
+          [32.5350, -117.0550],
+          [32.5345, -117.1200],
+          [32.5820, -117.1270],
+          [32.6280, -117.1180],
+          [32.6640, -117.1120]
+        ]
       }
     ];
 
     const STORAGE_KEY = 'sd_restaurant_dartboard_v5';
     const WEIGHT_KEY = 'sd_restaurant_fav_weight_v1';
+    const DART_SKIN_KEY = 'sd_restaurant_dart_skin_v1';
+
+    const DART_SKINS = [
+      {
+        id: 'wood',
+        name: 'Wood',
+        swatch: '#8b5a2b',
+        tip: '#c29b48',
+        tipHighlight: '#e8d08a',
+        collar: '#c9a24b',
+        collarDark: '#8c6b23',
+        barrelDark: '#5b3416',
+        barrelMid: '#8a552b',
+        barrelLight: '#b97a45',
+        shaft: '#7c4a21',
+        flightDark: '#6b4226',
+        flightLight: '#e6d3b3',
+        flightStroke: '#4a2c17',
+        ringColor: '#b45309',
+        orbCore: '#fff8db',
+        orbHot: '#fbbf24',
+        orbMid: '#d97706',
+        orbDark: '#6b2f0b',
+        confetti: ['#b45309', '#d97706', '#e6d3b3', '#78350f'],
+        faceted: false
+      },
+      {
+        id: 'ruby',
+        name: 'Ruby',
+        swatch: '#b91c1c',
+        tip: '#64748b',
+        tipHighlight: '#e2e8f0',
+        collar: '#d4af37',
+        collarDark: '#8f7019',
+        barrelDark: '#7f1d1d',
+        barrelMid: '#dc2626',
+        barrelLight: '#fca5a5',
+        shaft: '#991b1b',
+        flightDark: '#b91c1c',
+        flightLight: '#fb7185',
+        flightStroke: '#7f1d1d',
+        ringColor: '#dc2626',
+        orbCore: '#ffe4e6',
+        orbHot: '#fb7185',
+        orbMid: '#dc2626',
+        orbDark: '#6b0f1a',
+        confetti: ['#dc2626', '#fb7185', '#f59e0b', '#ffffff'],
+        faceted: true
+      },
+      {
+        id: 'emerald',
+        name: 'Emerald',
+        swatch: '#059669',
+        tip: '#64748b',
+        tipHighlight: '#e2e8f0',
+        collar: '#d4af37',
+        collarDark: '#8f7019',
+        barrelDark: '#064e3b',
+        barrelMid: '#059669',
+        barrelLight: '#6ee7b7',
+        shaft: '#047857',
+        flightDark: '#047857',
+        flightLight: '#34d399',
+        flightStroke: '#064e3b',
+        ringColor: '#059669',
+        orbCore: '#e6fff5',
+        orbHot: '#34d399',
+        orbMid: '#059669',
+        orbDark: '#064e3b',
+        confetti: ['#059669', '#34d399', '#d4af37', '#ffffff'],
+        faceted: true
+      },
+      {
+        id: 'sapphire',
+        name: 'Sapphire',
+        swatch: '#2563eb',
+        tip: '#64748b',
+        tipHighlight: '#f1f5f9',
+        collar: '#cbd5e1',
+        collarDark: '#64748b',
+        barrelDark: '#1e3a8a',
+        barrelMid: '#2563eb',
+        barrelLight: '#93c5fd',
+        shaft: '#1d4ed8',
+        flightDark: '#1d4ed8',
+        flightLight: '#60a5fa',
+        flightStroke: '#1e3a8a',
+        ringColor: '#2563eb',
+        orbCore: '#eff6ff',
+        orbHot: '#60a5fa',
+        orbMid: '#2563eb',
+        orbDark: '#172554',
+        confetti: ['#2563eb', '#60a5fa', '#cbd5e1', '#ffffff'],
+        faceted: true
+      },
+      {
+        id: 'lilac',
+        name: 'Lilac',
+        swatch: '#a855f7',
+        tip: '#64748b',
+        tipHighlight: '#f1f5f9',
+        collar: '#d4d4d8',
+        collarDark: '#71717a',
+        barrelDark: '#6b21a8',
+        barrelMid: '#a855f7',
+        barrelLight: '#e9d5ff',
+        shaft: '#9333ea',
+        flightDark: '#9333ea',
+        flightLight: '#d8b4fe',
+        flightStroke: '#6b21a8',
+        ringColor: '#9333ea',
+        orbCore: '#faf5ff',
+        orbHot: '#e879f9',
+        orbMid: '#a855f7',
+        orbDark: '#4c1d95',
+        confetti: ['#a855f7', '#d8b4fe', '#e2e8f0', '#ffffff'],
+        faceted: true
+      }
+    ];
+
+    function getDartSkin(id) {
+      return DART_SKINS.find(s => s.id === id) || DART_SKINS[0];
+    }
+
+    function buildSolarOrbSvg(skinId, size = 18, uidPrefix = 'orb') {
+      const s = getDartSkin(skinId);
+      const id = `${uidPrefix}_${s.id}`;
+      return `
+        <svg class="solar-orb-svg shrink-0" width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_halo" cx="50%" cy="50%" r="50%">
+              <stop offset="52%" stop-color="${s.orbMid}" stop-opacity="0.28" />
+              <stop offset="78%" stop-color="${s.orbMid}" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="${s.orbMid}" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="${id}_body" cx="46%" cy="44%" r="58%">
+              <stop offset="0%" stop-color="${s.orbHot}" />
+              <stop offset="42%" stop-color="${s.orbMid}" />
+              <stop offset="86%" stop-color="${s.orbDark}" />
+              <stop offset="100%" stop-color="${s.orbMid}" />
+            </radialGradient>
+            <radialGradient id="${id}_flare" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${s.orbCore}" stop-opacity="0.42" />
+              <stop offset="55%" stop-color="${s.orbHot}" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="${s.orbMid}" stop-opacity="0" />
+            </radialGradient>
+            <clipPath id="${id}_clip">
+              <circle cx="16" cy="16" r="10.2" />
+            </clipPath>
+          </defs>
+          <!-- Soft outer corona halo -->
+          <circle cx="16" cy="16" r="14.6" fill="url(#${id}_halo)" />
+          <!-- Muted solar flare prominences around the rim -->
+          <path d="M5.5 14.5C3.4 12.7 4.5 9.6 7.2 10.8" stroke="${s.orbMid}" stroke-width="1.25" stroke-linecap="round" opacity="0.45" />
+          <path d="M25.8 18.8C28.2 17.6 28.6 14.1 25.5 13.0" stroke="${s.orbMid}" stroke-width="1.15" stroke-linecap="round" opacity="0.4" />
+          <path d="M12.6 6.2C14.8 3.9 18.5 4.4 19.6 6.6" stroke="${s.orbHot}" stroke-width="1.0" stroke-linecap="round" opacity="0.34" />
+          <path d="M18.8 25.8C16.2 27.9 12.5 27.5 11.4 25.2" stroke="${s.orbDark}" stroke-width="1.2" stroke-linecap="round" opacity="0.42" />
+          <!-- Textured matte-glow plasma sphere -->
+          <circle cx="16" cy="16" r="10.2" fill="url(#${id}_body)" />
+          <g clip-path="url(#${id}_clip)">
+            <ellipse cx="11.5" cy="12" rx="4.2" ry="2.2" transform="rotate(-24 11.5 12)" fill="${s.orbDark}" opacity="0.42" />
+            <ellipse cx="20.8" cy="18.2" rx="4.5" ry="2.0" transform="rotate(-18 20.8 18.2)" fill="${s.orbDark}" opacity="0.46" />
+            <path d="M6.5 18.8Q12.5 15.2 18.2 18.6T26.5 16.2" stroke="${s.orbDark}" stroke-width="1.2" opacity="0.44" fill="none" />
+            <path d="M7.5 13.4Q14.2 16.4 20.4 11.6T26.2 12.8" stroke="${s.orbCore}" stroke-width="0.95" opacity="0.28" fill="none" />
+            <circle cx="12.8" cy="14.2" r="3.2" fill="url(#${id}_flare)" opacity="0.45" />
+            <circle cx="20.2" cy="13.2" r="2.2" fill="url(#${id}_flare)" opacity="0.3" />
+            <circle cx="16.8" cy="20.6" r="2.4" fill="url(#${id}_flare)" opacity="0.25" />
+          </g>
+          <!-- Subtle chromosphere limb -->
+          <circle cx="16" cy="16" r="10.2" stroke="${s.orbHot}" stroke-width="0.7" opacity="0.42" />
+          <circle cx="11.8" cy="10.8" r="1.2" fill="${s.orbCore}" opacity="0.22" />
+        </svg>`;
+    }
+
+    function buildDartSvg(skinId, uidPrefix = 'd') {
+      const s = getDartSkin(skinId);
+      const gid = `${uidPrefix}_${s.id}`;
+      const facets = s.faceted ? `
+        <path d="M18 46L23 41L25 38L20 43Z" fill="${s.barrelLight}" opacity="0.72" />
+        <path d="M23 41L28 36L29 33L25 38Z" fill="${s.barrelDark}" opacity="0.58" />
+        <path d="M21 39L26 34L27 37L22 42Z" fill="${s.barrelLight}" opacity="0.82" />
+        <path d="M27 34L31 30L33 31L28 36Z" fill="${s.barrelDark}" opacity="0.5" />
+        <path d="M25 35L29 31L30 33L26 37Z" fill="${s.barrelLight}" opacity="0.7" />
+        <path d="M19 42L24 37L22 39L17 44Z" fill="${s.barrelDark}" opacity="0.45" />
+      ` : `
+        <path d="M20 42L30 32" stroke="${s.barrelLight}" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+        <path d="M21 44.5L23 46.5M25 40.5L27 42.5M29 36.5L31 38.5" stroke="${s.barrelDark}" stroke-width="1.1" opacity="0.65" />
+      `;
+      return `
+        <defs>
+          <linearGradient id="bg_${gid}" x1="16" y1="48" x2="36" y2="28" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="${s.barrelDark}" />
+            <stop offset="48%" stop-color="${s.barrelMid}" />
+            <stop offset="100%" stop-color="${s.barrelLight}" />
+          </linearGradient>
+          <linearGradient id="cg_${gid}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${s.collar}" />
+            <stop offset="100%" stop-color="${s.collarDark}" />
+          </linearGradient>
+        </defs>
+        <!-- Sharp needle tip pointing bottom-left (6, 58) -->
+        <path d="M6 58L19.5 44.5" stroke="${s.tip}" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M8.5 55.5L18.5 45.5" stroke="${s.tipHighlight}" stroke-width="1" stroke-linecap="round" opacity="0.85" />
+        <!-- Front metallic collar -->
+        <path d="M18 46L21.5 42.5" stroke="url(#cg_${gid})" stroke-width="5.6" stroke-linecap="round" />
+        <!-- Tapered barrel -->
+        <path d="M20 44L33 31" stroke="url(#bg_${gid})" stroke-width="8.5" stroke-linecap="round" />
+        ${facets}
+        <!-- Rear metallic collar -->
+        <path d="M31.5 32.5L34.5 29.5" stroke="url(#cg_${gid})" stroke-width="6" stroke-linecap="round" />
+        <!-- Shaft -->
+        <path d="M34.5 29.5L45.5 18.5" stroke="${s.shaft}" stroke-width="3.6" stroke-linecap="round" />
+        <path d="M40.5 23.5L42.5 21.5" stroke="url(#cg_${gid})" stroke-width="4.2" stroke-linecap="round" />
+        <!-- Crisp two-tone flights -->
+        <path d="M40 24L40 11L46 6.5L56.5 7.5L48 16L40 24Z" fill="${s.flightLight}" stroke="${s.flightStroke}" stroke-width="1.2" stroke-linejoin="round" />
+        <path d="M40 24L53 24L57.5 18L56.5 7.5L48 16L40 24Z" fill="${s.flightDark}" stroke="${s.flightStroke}" stroke-width="1.2" stroke-linejoin="round" />
+        <path d="M40 24L56.5 7.5" stroke="#ffffff" stroke-width="1.1" opacity="0.7" />
+      `;
+    }
 
     const DEFAULT_RESTAURANTS = [
       {
@@ -617,16 +1111,6 @@
         active: true
       },
       {
-        id: 'keep_9',
-        regionId: 'downtown-bay',
-        name: "Slater's 50/50",
-        cuisine: 'Burgers · Sports Bar',
-        note: '2750 Dewey Rd, Liberty Station (marked permanently closed)',
-        lat: 32.7350,
-        lng: -117.2160,
-        active: false
-      },
-      {
         id: 'keep_10',
         regionId: 'north-county-inland',
         name: 'Nutmeg Bakery & Cafe',
@@ -648,7 +1132,7 @@
       },
       {
         id: 'keep_12',
-        regionId: 'downtown-bay',
+        regionId: 'downtown',
         name: 'Mona Lisa Italian Foods',
         cuisine: 'Italian Deli & Restaurant',
         note: '2061 India St, Little Italy · Est. 1956',
@@ -680,6 +1164,7 @@
       soundEnabled: true,
       isThrowing: false,
       favoriteWeight: 3,
+      dartSkin: 'wood',
       lastWinner: null,
       dartHistory: [],
       activeTab: 'regions'
@@ -711,6 +1196,17 @@
       if ([2, 3, 5].includes(savedW)) state.favoriteWeight = savedW;
     } catch (e) {}
 
+    try {
+      const savedSkin = localStorage.getItem(DART_SKIN_KEY);
+      if (savedSkin && DART_SKINS.some(s => s.id === savedSkin)) state.dartSkin = savedSkin;
+    } catch (e) {}
+
+    function saveDartSkin() {
+      try {
+        localStorage.setItem(DART_SKIN_KEY, state.dartSkin);
+      } catch (e) {}
+    }
+
     function saveWeight() {
       try {
         localStorage.setItem(WEIGHT_KEY, String(state.favoriteWeight));
@@ -736,54 +1232,83 @@
       }
     }
 
-    function playWhooshAndThud() {
+    function playDartWhoosh(durationSec = 0.58) {
       if (!state.soundEnabled) return;
       ensureAudio();
       if (!audioCtx) return;
 
       const now = audioCtx.currentTime;
-
-      // Whoosh (filtered white noise sweep)
-      const bufferSize = Math.floor(audioCtx.sampleRate * 0.35);
+      const dur = Math.max(0.2, durationSec);
+      const bufferSize = Math.floor(audioCtx.sampleRate * dur);
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        // Shape noise envelope to peak around the fast launch & mid-arc
+        const p = i / bufferSize;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(p * Math.PI), 0.75);
       }
       const noise = audioCtx.createBufferSource();
       noise.buffer = buffer;
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1400, now);
-      filter.frequency.exponentialRampToValueAtTime(320, now + 0.35);
-      filter.Q.value = 1.6;
+      filter.frequency.setValueAtTime(1650, now);
+      filter.frequency.exponentialRampToValueAtTime(280, now + dur);
+      filter.Q.value = 1.4;
 
       const nGain = audioCtx.createGain();
       nGain.gain.setValueAtTime(0.001, now);
-      nGain.gain.linearRampToValueAtTime(0.22, now + 0.12);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      nGain.gain.linearRampToValueAtTime(0.24, now + dur * 0.22);
+      nGain.gain.exponentialRampToValueAtTime(0.08, now + dur * 0.78);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
       noise.connect(filter).connect(nGain).connect(audioCtx.destination);
       noise.start(now);
+      noise.stop(now + dur + 0.02);
+    }
 
-      // Corkboard thud at impact
-      setTimeout(() => {
-        if (!state.soundEnabled || !audioCtx) return;
-        const t = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(165, t);
-        osc.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+    function playDartThud() {
+      if (!state.soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
 
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.55, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      const t = audioCtx.currentTime;
 
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.18);
-      }, 620);
+      // Low corkboard body thump
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(175, t);
+      osc.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.55, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.16);
+
+      // Crisp short tip-stick transient right at frame 0 of impact
+      const clickLen = Math.floor(audioCtx.sampleRate * 0.022);
+      const clickBuf = audioCtx.createBuffer(1, clickLen, audioCtx.sampleRate);
+      const clickData = clickBuf.getChannelData(0);
+      for (let i = 0; i < clickLen; i++) {
+        clickData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (clickLen * 0.22));
+      }
+      const clickSrc = audioCtx.createBufferSource();
+      clickSrc.buffer = clickBuf;
+
+      const clickFilter = audioCtx.createBiquadFilter();
+      clickFilter.type = 'bandpass';
+      clickFilter.frequency.setValueAtTime(1100, t);
+      clickFilter.Q.value = 1.2;
+
+      const clickGain = audioCtx.createGain();
+      clickGain.gain.setValueAtTime(0.32, t);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+
+      clickSrc.connect(clickFilter).connect(clickGain).connect(audioCtx.destination);
+      clickSrc.start(t);
     }
 
     // Toast helper
@@ -838,26 +1363,45 @@
       attribution: 'Tiles &copy; Esri'
     }).addTo(map);
 
-    const regionCircles = {};
+    const regionShapes = {};
     const regionLabelMarkers = {};
     const restaurantMarkersLayer = L.layerGroup().addTo(map);
+    const impactMarkerLayer = L.layerGroup().addTo(map);
+
+    // Softens sharp polygon elbows using Chaikin corner-cutting
+    function smoothPolygon(points, iterations = 2) {
+      let pts = points;
+      for (let k = 0; k < iterations; k++) {
+        const next = [];
+        for (let i = 0; i < pts.length; i++) {
+          const p0 = pts[i];
+          const p1 = pts[(i + 1) % pts.length];
+          next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+          next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+        }
+        pts = next;
+      }
+      return pts;
+    }
 
     function initMapLayers() {
       REGIONS.forEach(region => {
-        const circle = L.circle(region.center, {
-          radius: region.radius,
+        const shape = L.polygon(smoothPolygon(region.bounds, 2), {
           color: region.color,
-          weight: 2,
-          opacity: 0.75,
+          weight: 1.35,
+          opacity: 0.55,
           fillColor: region.color,
-          fillOpacity: 0.16
+          fillOpacity: 0.12,
+          lineJoin: 'round',
+          lineCap: 'round',
+          smoothFactor: 1.2
         }).addTo(map);
 
-        circle.on('click', () => {
+        shape.on('click', () => {
           if (state.pinMode) return;
           selectRegion(region.id, true);
         });
-        regionCircles[region.id] = circle;
+        regionShapes[region.id] = shape;
 
         const marker = L.marker(region.center, {
           icon: createRegionIcon(region)
@@ -905,20 +1449,21 @@
     }
 
     function fitAllRegions() {
-      const bounds = L.latLngBounds(REGIONS.map(r => r.center));
-      map.fitBounds(bounds.pad(0.18), { animate: true, duration: 0.5 });
+      const allPts = REGIONS.flatMap(r => r.bounds);
+      const bounds = L.latLngBounds(allPts);
+      map.fitBounds(bounds.pad(0.08), { animate: true, duration: 0.5 });
     }
 
     function updateMapLayers() {
       REGIONS.forEach(region => {
         const isSelected = state.selectedRegionId === region.id;
         const isEnabled = !!state.activeRegions[region.id];
-        const circle = regionCircles[region.id];
-        if (circle) {
-          circle.setStyle({
-            weight: isSelected ? 3.5 : 2,
-            opacity: isEnabled ? (isSelected ? 0.95 : 0.72) : 0.25,
-            fillOpacity: isEnabled ? (isSelected ? 0.28 : 0.14) : 0.04,
+        const shape = regionShapes[region.id];
+        if (shape) {
+          shape.setStyle({
+            weight: isSelected ? 2.4 : 1.35,
+            opacity: isEnabled ? (isSelected ? 0.85 : 0.55) : 0.22,
+            fillOpacity: isEnabled ? (isSelected ? 0.22 : 0.12) : 0.04,
             dashArray: isEnabled ? null : '5, 6'
           });
         }
@@ -1210,7 +1755,47 @@
       });
     }
 
+    function renderDartPicker() {
+      const skin = getDartSkin(state.dartSkin);
+      const swatchEl = document.getElementById('dart-picker-swatch');
+      const labelEl = document.getElementById('dart-picker-label');
+      const menuEl = document.getElementById('dart-picker-menu');
+      if (swatchEl) swatchEl.innerHTML = buildSolarOrbSvg(skin.id, 18, 'btnorb');
+      if (labelEl) labelEl.textContent = skin.name;
+      if (menuEl) {
+        menuEl.innerHTML = DART_SKINS.map(s => `
+          <button type="button" data-pick-dart="${s.id}" class="dart-picker-item ${s.id === state.dartSkin ? 'is-active' : ''}">
+            <svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+              ${buildDartSvg(s.id, 'menu')}
+            </svg>
+            <span class="flex-1 text-left">${escapeHtml(s.name)}</span>
+            ${buildSolarOrbSvg(s.id, 18, 'menuorb')}
+          </button>
+        `).join('');
+
+        menuEl.querySelectorAll('[data-pick-dart]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.dartSkin = btn.dataset.pickDart;
+            saveDartSkin();
+            const chosen = getDartSkin(state.dartSkin);
+            document.getElementById('flying-dart').innerHTML = buildDartSvg(state.dartSkin, 'fly');
+            menuEl.classList.add('hidden');
+            renderDartPicker();
+            if (state.lastWinner) {
+              const rc = (state.lastWinner.type === 'restaurant' && state.lastWinner.item.theme === 'italian')
+                ? '#b91c1c'
+                : chosen.ringColor;
+              placeLandedDartAt(state.lastWinner.latlng, rc);
+            }
+            showToast(`Dart style: ${chosen.name}`);
+          });
+        });
+      }
+    }
+
     function renderAll() {
+      renderDartPicker();
       renderWeightButtons();
       renderSummary();
       renderRegionChips();
@@ -1221,13 +1806,51 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // Animated Dart Throw (supports an optional forced target for demos/previews)
-    function throwDart(forcedTarget = null) {
+    function clearLandedDart() {
+      impactMarkerLayer.clearLayers();
+      const dartEl = document.getElementById('flying-dart');
+      const ringEl = document.getElementById('target-ring');
+      if (dartEl) {
+        dartEl.getAnimations().forEach(a => a.cancel());
+        dartEl.style.opacity = '0';
+      }
+      if (ringEl) {
+        ringEl.classList.remove('ring-active');
+        ringEl.style.opacity = '0';
+      }
+    }
+
+    function placeLandedDartAt(latlng, ringColor) {
+      impactMarkerLayer.clearLayers();
+      const svgInner = buildDartSvg(state.dartSkin, 'land');
+      const html = `
+        <div class="map-impact-wrap">
+          <div class="map-target-ring" style="border-color:${ringColor}; box-shadow:0 0 0 6px ${ringColor}24;"></div>
+          <div class="map-target-ring-inner" style="border-color:${ringColor};"></div>
+          <svg class="map-landed-dart" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${svgInner}
+          </svg>
+        </div>
+      `;
+      const icon = L.divIcon({
+        className: 'map-impact-marker',
+        html,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+      L.marker(latlng, { icon, interactive: false, zIndexOffset: 900 }).addTo(impactMarkerLayer);
+    }
+
+    // Animated Dart Throw (waits for map moveend so dart lands dead-center on exact coordinate)
+    function throwDart(forcedTarget = null, restrictRegionId = null) {
       if (state.isThrowing) return;
 
       const forced = (forcedTarget && forcedTarget.id && forcedTarget.regionId) ? forcedTarget : null;
-      const restPool = getActiveRestaurantPool();
-      const regionPool = getActiveRegionPool();
+      const scopedRegion = restrictRegionId ? getRegion(restrictRegionId) : null;
+      const restPool = scopedRegion
+        ? getRegionRestaurants(scopedRegion.id).filter(r => r.active !== false)
+        : getActiveRestaurantPool();
+      const regionPool = scopedRegion ? [scopedRegion] : getActiveRegionPool();
 
       if (!forced && regionPool.length === 0) {
         showToast('Turn on at least one San Diego region first');
@@ -1235,6 +1858,7 @@
       }
 
       state.isThrowing = true;
+      clearLandedDart();
       renderSummary();
       document.getElementById('winner-card').classList.add('hidden');
 
@@ -1269,33 +1893,38 @@
         };
       }
 
-      // Smoothly pan map so the target is centered on screen
-      const targetZoom = winner.type === 'restaurant' ? 12 : 11;
-      map.flyTo(winner.latlng, targetZoom, { duration: 0.65 });
-      playWhooshAndThud();
+      const targetZoom = winner.type === 'restaurant' ? 13 : 12;
+      const currentCenter = map.getCenter();
+      const alreadyThere = Math.abs(currentCenter.lat - winner.latlng[0]) < 0.0005 &&
+        Math.abs(currentCenter.lng - winner.latlng[1]) < 0.0005 &&
+        map.getZoom() === targetZoom;
 
-      const overlay = document.getElementById('dart-overlay');
-      const dartEl = document.getElementById('flying-dart');
-      const ringEl = document.getElementById('target-ring');
+      let launched = false;
+      function launchFlyingDart() {
+        if (launched) return;
+        launched = true;
 
-      // Wait briefly for map center movement, then compute landing pixel point
-      setTimeout(() => {
+        playDartWhoosh(0.58);
+        const overlay = document.getElementById('dart-overlay');
+        const dartEl = document.getElementById('flying-dart');
         const rect = overlay.getBoundingClientRect();
         const pt = map.latLngToContainerPoint(winner.latlng);
-        const endX = Math.max(40, Math.min(rect.width - 40, pt.x));
-        const endY = Math.max(40, Math.min(rect.height - 40, pt.y));
-
-        const startX = rect.width * 0.92;
+        const endX = pt.x;
+        const endY = pt.y;
+        const startX = rect.width * 0.90;
         const startY = rect.height * 0.08;
 
-        // Animate dart flight from top-right to target point
-        dartEl.style.opacity = '1';
-        const dartTipOffsetX = 6;
-        const dartTipOffsetY = 52;
+        // Exact tip offset for 58x58 element with SVG tip at (6, 58) in 64x64 viewBox
+        const dartTipOffsetX = 6 * (58 / 64);
+        const dartTipOffsetY = 58 * (58 / 64);
 
-        dartEl.animate([
-          { transform: `translate(${startX}px, ${startY}px) scale(2.2) rotate(12deg)`, opacity: 0.85 },
-          { transform: `translate(${(startX + endX) / 2}px, ${Math.min(startY, endY) - 60}px) scale(1.5) rotate(-4deg)`, opacity: 1 },
+        dartEl.innerHTML = buildDartSvg(state.dartSkin, 'fly');
+        dartEl.getAnimations().forEach(a => a.cancel());
+        dartEl.style.opacity = '1';
+
+        const anim = dartEl.animate([
+          { transform: `translate(${startX}px, ${startY}px) scale(2.1) rotate(12deg)`, opacity: 0.9 },
+          { transform: `translate(${(startX + endX) / 2}px, ${Math.min(startY, endY) - 55}px) scale(1.45) rotate(-4deg)`, opacity: 1 },
           { transform: `translate(${endX - dartTipOffsetX}px, ${endY - dartTipOffsetY}px) scale(1) rotate(0deg)`, opacity: 1 }
         ], {
           duration: 580,
@@ -1303,22 +1932,26 @@
           fill: 'forwards'
         });
 
-        setTimeout(() => {
-          // Impact pulse ring
-          ringEl.style.left = `${endX}px`;
-          ringEl.style.top = `${endY}px`;
-          ringEl.classList.remove('ring-active');
-          void ringEl.offsetWidth;
-          ringEl.classList.add('ring-active');
+        anim.onfinish = () => {
+          playDartThud();
+          // Swap smoothly to a Leaflet-anchored dart + ring locked to winner.latlng
+          dartEl.style.opacity = '0';
+          const skin = getDartSkin(state.dartSkin);
+          const ringColor = (winner.type === 'restaurant' && winner.item.theme === 'italian')
+            ? '#b91c1c'
+            : skin.ringColor;
+          placeLandedDartAt(winner.latlng, ringColor);
 
           if (window.confetti) {
+            const normX = Math.max(0.1, Math.min(0.9, endX / Math.max(1, rect.width)));
+            const normY = Math.max(0.15, Math.min(0.85, endY / Math.max(1, rect.height)));
             confetti({
               particleCount: 55,
               spread: 60,
-              origin: { y: 0.55 },
+              origin: { x: normX, y: normY },
               colors: (winner.type === 'restaurant' && winner.item.theme === 'italian')
                 ? ['#15803d', '#ffffff', '#b91c1c', '#f59e0b']
-                : [winner.region.color, '#e11d48', '#f59e0b', '#ffffff']
+                : skin.confetti
             });
           }
 
@@ -1334,8 +1967,17 @@
           showWinnerCard(winner);
           state.isThrowing = false;
           renderAll();
-        }, 590);
-      }, 120);
+        };
+      }
+
+      if (alreadyThere) {
+        launchFlyingDart();
+      } else {
+        map.once('moveend', launchFlyingDart);
+        map.flyTo(winner.latlng, targetZoom, { duration: 0.65 });
+        // Safety fallback in case moveend doesn't fire
+        setTimeout(launchFlyingDart, 850);
+      }
     }
 
     function showWinnerCard(winner) {
@@ -1422,7 +2064,7 @@
     document.getElementById('btn-winner-rethrow').addEventListener('click', () => throwDart());
     document.getElementById('btn-close-winner').addEventListener('click', () => {
       document.getElementById('winner-card').classList.add('hidden');
-      document.getElementById('flying-dart').style.opacity = '0';
+      clearLandedDart();
     });
 
     document.getElementById('btn-sound').addEventListener('click', () => {
@@ -1435,9 +2077,14 @@
 
     document.getElementById('btn-reset-view').addEventListener('click', () => {
       state.selectedRegionId = null;
-      document.getElementById('flying-dart').style.opacity = '0';
+      clearLandedDart();
       fitAllRegions();
       renderAll();
+    });
+
+    document.getElementById('btn-throw-region').addEventListener('click', () => {
+      if (!state.selectedRegionId) return;
+      throwDart(null, state.selectedRegionId);
     });
 
     document.getElementById('btn-close-editor').addEventListener('click', () => {
@@ -1600,7 +2247,18 @@
       });
     });
 
+    document.getElementById('btn-dart-picker').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('dart-picker-menu').classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => {
+      const m = document.getElementById('dart-picker-menu');
+      if (m) m.classList.add('hidden');
+    });
+
     window.addEventListener('load', () => {
+      document.getElementById('flying-dart').innerHTML = buildDartSvg(state.dartSkin, 'fly');
       initMapLayers();
       renderAll();
       if (window.lucide) lucide.createIcons();
